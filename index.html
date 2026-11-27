@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Scrum Daigaku Timer (08:00 - 17:00) - iOS 9</title>
+<style>
+  * {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(0,0,0,0);
+  }
+  body {
+    font-family: -apple-system, Helvetica, Arial, sans-serif;
+    background-color: #141617;
+    color: #e8e6e3;
+    margin: 0;
+    padding: 15px 10px 40px 10px;
+    text-align: center;
+  }
+  .container {
+    background-color: #1e2123;
+    padding: 18px 15px;
+    border-radius: 12px;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    border: 1px solid #313639;
+    text-align: left;
+  }
+  .header {
+    text-align: center;
+    border-bottom: 1px solid #313639;
+    padding-bottom: 18px;
+  }
+  .badge {
+    display: inline-block;
+    background-color: #2b3d31;
+    color: #9be0b0;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge.avulso {
+    background-color: #3d3322;
+    color: #f5c97b;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 12px 0 4px 0;
+    font-weight: 500;
+    color: #ffffff;
+  }
+  .time-range-label {
+    font-size: 13px;
+    color: #9aa0a6;
+    margin-bottom: 4px;
+  }
+  .timer {
+    font-size: 64px;
+    font-weight: bold;
+    margin: 6px 0;
+    color: #ffffff;
+    letter-spacing: 2px;
+  }
+  .subtitle-box {
+    background-color: #141617;
+    border: 1px solid #2a2e30;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px auto;
+    font-size: 14px;
+    color: #cfd4d8;
+    min-height: 44px;
+    line-height: 1.4;
+  }
+  .controls {
+    text-align: center;
+    margin-top: 12px;
+  }
+  button {
+    display: inline-block;
+    background-color: #32373c;
+    color: #ffffff;
+    border: 1px solid #434950;
+    padding: 10px 14px;
+    margin: 4px 3px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    vertical-align: top;
+    -webkit-appearance: none;
+  }
+  button:active {
+    background-color: #4a525a;
+  }
+  button.primary {
+    background-color: #38854d;
+    border-color: #38854d;
+    font-weight: bold;
+  }
+  button.warning {
+    background-color: #8a6324;
+    border-color: #a3762c;
+    font-weight: bold;
+  }
+  button.danger {
+    background-color: #b83232;
+    border-color: #b83232;
+    font-weight: bold;
+  }
+  .section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #9aa0a6;
+    margin: 22px 0 10px 0;
+    font-weight: bold;
+  }
+  .schedule-list {
+    border: 1px solid #2d3235;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #181a1c;
+  }
+  .schedule-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #262a2d;
+    border-radius: 0;
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #cfd4d8;
+  }
+  .schedule-item:last-child {
+    border-bottom: none;
+  }
+  .schedule-item.active {
+    background-color: #24362b;
+    color: #ffffff;
+    font-weight: bold;
+    border-left: 4px solid #38854d;
+  }
+  .sched-time {
+    display: inline-block;
+    width: 95px;
+    color: #9be0b0;
+    font-weight: bold;
+  }
+  .sched-dur {
+    float: right;
+    color: #888f96;
+    font-size: 12px;
+  }
+  .grid {
+    font-size: 0;
+    margin: 0 -4px;
+  }
+  .scenario-btn {
+    display: inline-block;
+    width: 48%;
+    margin: 4px 1%;
+    text-align: left;
+    padding: 10px;
+    background-color: #25292c;
+    vertical-align: top;
+    min-height: 62px;
+  }
+  .scenario-btn strong {
+    display: block;
+    font-size: 13px;
+    color: #ffffff;
+    margin-bottom: 3px;
+  }
+  .scenario-btn span {
+    display: block;
+    font-size: 11px;
+    color: #9aa0a6;
+    line-height: 1.3;
+  }
+  @media screen and (max-width: 480px) {
+    .scenario-btn {
+      width: 98%;
+      margin: 4px 1%;
+    }
+    .timer {
+      font-size: 52px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="badge" id="step-badge">Bloco 1 de 16 • Início do Dia</span>
+    <h1 id="phase-title">Desenvolvimento Profundo — Manhã 1</h1>
+    <div class="time-range-label" id="time-range">08:00 – 08:50</div>
+    <div class="timer" id="display">50:00</div>
+    <div class="subtitle-box" id="subtitle">Toque em "Iniciar" para sincronizar com o horário atual (08:00–17:00).</div>
+
+    <div class="controls">
+      <button class="primary" onclick="startTimer()">▶ Iniciar</button>
+      <button onclick="pauseTimer()">⏸ Pausar</button>
+      <button onclick="nextStep(true)">⏭ Próximo Bloco</button>
+      <button class="warning" id="btn-return" style="display:none;" onclick="returnToScheduleNow(true)">↩ Voltar à Rotina</button>
+      <button onclick="stopAudio()">🔇 Parar Áudio</button>
+    </div>
+  </div>
+
+  <div class="section-title">Grade Diária (08:00 – 17:00) • Toque para pular</div>
+  <div class="schedule-list" id="schedule-list"></div>
+
+  <div class="section-title">Cerimônias & Eventos Avulsos (30 min • Retorna ao Calendário)</div>
+  <div class="grid">
+    <button class="scenario-btn" onclick="startCustomBlock(1)">
+      <strong>1. Pré-Cerimônia (Yorei)</strong>
+      <span>Toque Curto (2x) • Alinhamento</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(2)">
+      <strong>2. Sprint Planning</strong>
+      <span>Carrilhão (2x) • Meta e Backlog</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(3)">
+      <strong>3. Daily Scrum Extra</strong>
+      <span>Toque Curto (2x) • Sincronização</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(4)">
+      <strong>4. Sprint Review</strong>
+      <span>Carrilhão (2x) • Demonstração</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(5)">
+      <strong>5. Refinamento (Grooming)</strong>
+      <span>Toque Curto + Música Calma</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(6)">
+      <strong>6. Sprint Retrospective</strong>
+      <span>Carrilhão (2x) • Melhoria Contínua</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(7)">
+      <strong>7. Pair / Code Review</strong>
+      <span>Carrilhão (1x) • Revisão Técnica</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(8)">
+      <strong>8. Release / Deploy (Gekō)</strong>
+      <span>Hotaru no Hikari • Entrega</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(9)">
+      <strong>9. Arquitetura / Spike</strong>
+      <span>Toque Curto + Música Calma</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(10)">
+      <strong>10. Demo Técnica / Showcase</strong>
+      <span>Carrilhão (2x) • Métricas</span>
+    </button>
+    <button class="scenario-btn" onclick="startCustomBlock(11)">
+      <strong>11. Post-Mortem</strong>
+      <span>Toque Curto (2x) • Causa Raiz</span>
+    </button>
+    <button class="scenario-btn danger" onclick="startCustomBlock(12)">
+      <strong>12. Bloqueio Crítico / Hotfix</strong>
+      <span>Sirene • Incidente Urgente</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  var audioCtx = null;
+  var chimeTimeout = null;
+  var timerId = null;
+  var isRunning = false;
+  var isCustomMode = false;
+  var currentStep = 0;
+  var timeLeft = 3000;
+  var iosUnlocked = false;
+  var activeUtterance = null;
+
+  // Grade diária 08:00 às 17:00
+  // startMin e endMin em minutos desde 00:00 (08:00 = 480, 17:00 = 1020)
+  var schedule = [
+    { startMin: 480, endMin: 530, range: "08:00 – 08:50", label: "Manhã 1", title: "Desenvolvimento Profundo — Manhã 1", sound: "chime2", msg: "Bom dia. Início do expediente e do primeiro bloco de desenvolvimento profundo. Mantenha o foco." },
+    { startMin: 530, endMin: 540, range: "08:50 – 09:00", label: "Pausa (Kyūkei)", title: "Pausa de 10 Minutos", sound: "shortDown", msg: "Fim do primeiro bloco. Pausa de dez minutos para descanso e hidratação." },
+    { startMin: 540, endMin: 598, range: "09:00 – 09:58", label: "Manhã 2", title: "Desenvolvimento Profundo — Manhã 2", sound: "chime1", msg: "Retomando o desenvolvimento profundo. Segundo bloco da manhã iniciado." },
+    { startMin: 598, endMin: 600, range: "09:58 – 10:00", label: "Pré-Daily (Yorei)", title: "Aviso de Preparação para Daily", sound: "shortDown", msg: "Atenção. Faltam dois minutos para a Daily Scrum. Prepare suas atualizações e impedimentos." },
+    { startMin: 600, endMin: 615, range: "10:00 – 10:15", label: "Daily Scrum", title: "Daily Scrum (15 min)", sound: "shortUp", msg: "Dez horas. Início da Daily Scrum. Sincronização rápida da equipe." },
+    { startMin: 615, endMin: 630, range: "10:15 – 10:30", label: "Pausa Pós-Daily", title: "Pausa Pós-Daily (15 min)", sound: "shortDown", msg: "Fim da Daily Scrum. Pausa de quinze minutos antes de retomar a programação profunda." },
+    { startMin: 630, endMin: 720, range: "10:30 – 12:00", label: "Manhã 3", title: "Desenvolvimento Profundo — Manhã 3", sound: "chime1", msg: "Início do terceiro bloco de desenvolvimento profundo até o horário de almoço." },
+    { startMin: 720, endMin: 780, range: "12:00 – 13:00", label: "Almoço (Hiruyasumi)", title: "Intervalo de Almoço", sound: "chime2", msg: "Meio-dia. Fim do turno da manhã. Bom almoço e bom descanso." },
+    { startMin: 780, endMin: 830, range: "13:00 – 13:50", label: "Tarde 1", title: "Desenvolvimento Profundo — Tarde 1", sound: "chime2", msg: "Treze horas. Retorno do almoço e início do primeiro bloco de programação profunda da tarde." },
+    { startMin: 830, endMin: 840, range: "13:50 – 14:00", label: "Pausa (Kyūkei)", title: "Pausa de 10 Minutos", sound: "shortDown", msg: "Pausa de dez minutos. Descanse a vista antes do próximo ciclo." },
+    { startMin: 840, endMin: 890, range: "14:00 – 14:50", label: "Tarde 2", title: "Desenvolvimento Profundo — Tarde 2", sound: "chime1", msg: "Quatorze horas. Segundo bloco de desenvolvimento profundo da tarde iniciado." },
+    { startMin: 890, endMin: 900, range: "14:50 – 15:00", label: "Pausa (Kyūkei)", title: "Pausa de 10 Minutos", sound: "shortDown", msg: "Pausa de dez minutos antes do próximo bloco da tarde." },
+    { startMin: 900, endMin: 950, range: "15:00 – 15:50", label: "Tarde 3", title: "Desenvolvimento Profundo — Tarde 3", sound: "chime1", msg: "Quinze horas. Terceiro bloco de desenvolvimento profundo da tarde iniciado." },
+    { startMin: 950, endMin: 960, range: "15:50 – 16:00", label: "Pausa (Kyūkei)", title: "Pausa de 10 Minutos", sound: "shortDown", msg: "Pausa de dez minutos antes da reta final do dia." },
+    { startMin: 960, endMin: 1010, range: "16:00 – 16:50", label: "Tarde 4", title: "Desenvolvimento Profundo — Tarde 4", sound: "chime1", msg: "Dezesseis horas. Último bloco de desenvolvimento profundo do dia." },
+    { startMin: 1010, endMin: 1020, range: "16:50 – 17:00", label: "Fechamento (Gekō)", title: "Pausa e Encerramento do Expediente", sound: "shortDown", msg: "Dezesseis e cinquenta. Últimos dez minutos para organizar tarefas e encerrar o dia." }
+  ];
+
+  // Desbloqueio obrigatório de WebAudio e SpeechSynthesis no toque do iOS 9
+  function unlockIOSMedia() {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx && AudioCtx) {
+      audioCtx = new AudioCtx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    if (audioCtx && !iosUnlocked) {
+      try {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        gain.gain.value = 0.0001;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(0);
+        osc.stop(audioCtx.currentTime + 0.01);
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window && !iosUnlocked) {
+      try {
+        window.speechSynthesis.cancel();
+        var primer = new SpeechSynthesisUtterance(' ');
+        primer.lang = 'pt-BR';
+        primer.volume = 0.01;
+        window.speechSynthesis.speak(primer);
+      } catch (e) {}
+    }
+    iosUnlocked = true;
+  }
+
+  function playNote(freq, startOffset, duration, type, vol) {
+    if (!audioCtx) {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) audioCtx = new AudioCtx();
+    }
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    var now = audioCtx.currentTime + startOffset;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol || 0.25, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  function playShortTwoNotes(ascending, callback) {
+    if (ascending) {
+      playNote(392.00, 0.05, 0.45, 'sine', 0.28); // Sol4
+      playNote(523.25, 0.52, 0.85, 'sine', 0.28); // Dó5
+    } else {
+      playNote(659.25, 0.05, 0.45, 'sine', 0.28); // Mi5
+      playNote(523.25, 0.52, 0.85, 'sine', 0.28); // Dó5
+    }
+    if (callback) {
+      chimeTimeout = setTimeout(callback, 1500);
+    }
+  }
+
+  function playChime(repeats, callback) {
+    var r, o;
+    for (r = 0; r < repeats; r++) {
+      o = (r * 6.0) + 0.05;
+      playNote(349.23, o + 0.0, 0.55, 'sine', 0.26);
+      playNote(440.00, o + 0.55, 0.55, 'sine', 0.26);
+      playNote(392.00, o + 1.10, 0.55, 'sine', 0.26);
+      playNote(261.63, o + 1.65, 0.95, 'sine', 0.26);
+
+      playNote(261.63, o + 2.85, 0.55, 'sine', 0.26);
+      playNote(392.00, o + 3.40, 0.55, 'sine', 0.26);
+      playNote(440.00, o + 3.95, 0.55, 'sine', 0.26);
+      playNote(349.23, o + 4.50, 1.10, 'sine', 0.26);
+    }
+    if (callback) {
+      chimeTimeout = setTimeout(callback, repeats * 6000);
+    }
+  }
+
+  function playHotaru(callback) {
+    var o = 0.05;
+    playNote(261.63, o + 0.0, 0.7, 'triangle', 0.24);
+    playNote(349.23, o + 0.7, 1.0, 'triangle', 0.24);
+    playNote(349.23, o + 1.7, 0.5, 'triangle', 0.24);
+    playNote(440.00, o + 2.2, 0.8, 'triangle', 0.24);
+    playNote(392.00, o + 3.0, 1.0, 'triangle', 0.24);
+    playNote(349.23, o + 4.0, 0.5, 'triangle', 0.24);
+    playNote(392.00, o + 4.5, 0.8, 'triangle', 0.24);
+    playNote(440.00, o + 5.3, 0.7, 'triangle', 0.24);
+    playNote(349.23, o + 6.0, 1.0, 'triangle', 0.24);
+    playNote(349.23, o + 7.0, 0.5, 'triangle', 0.24);
+    playNote(440.00, o + 7.5, 0.7, 'triangle', 0.24);
+    playNote(523.25, o + 8.2, 0.8, 'triangle', 0.24);
+    playNote(587.33, o + 9.0, 1.6, 'triangle', 0.24);
+    if (callback) {
+      chimeTimeout = setTimeout(callback, 10800);
+    }
+  }
+
+  function playCleaningMusic() {
+    var loop, b;
+    for (loop = 0; loop < 3; loop++) {
+      b = (loop * 16) + 0.1;
+      playNote(174.61, b + 0, 3.8, 'sine', 0.06);
+      playNote(220.00, b + 0, 3.8, 'sine', 0.06);
+      playNote(261.63, b + 0, 3.8, 'sine', 0.06);
+
+      playNote(196.00, b + 4, 3.8, 'sine', 0.06);
+      playNote(246.94, b + 4, 3.8, 'sine', 0.06);
+      playNote(293.66, b + 4, 3.8, 'sine', 0.06);
+
+      playNote(164.81, b + 8, 3.8, 'sine', 0.06);
+      playNote(196.00, b + 8, 3.8, 'sine', 0.06);
+      playNote(246.94, b + 8, 3.8, 'sine', 0.06);
+
+      playNote(220.00, b + 12, 3.8, 'sine', 0.06);
+      playNote(261.63, b + 12, 3.8, 'sine', 0.06);
+      playNote(329.63, b + 12, 3.8, 'sine', 0.06);
+    }
+  }
+
+  function playSiren(callback) {
+    var i, t;
+    for (i = 0; i < 6; i++) {
+      t = (i * 0.65) + 0.05;
+      playNote(880, t, 0.28, 'sawtooth', 0.20);
+      playNote(659.25, t + 0.30, 0.28, 'sawtooth', 0.20);
+    }
+    if (callback) {
+      chimeTimeout = setTimeout(callback, 4000);
+    }
+  }
+
+  function speakPT(text) {
+    document.getElementById('subtitle').innerText = text;
+    if (!('speechSynthesis' in window)) return;
+
+    try {
+      window.speechSynthesis.cancel();
+      activeUtterance = new SpeechSynthesisUtterance(text);
+      activeUtterance.lang = 'pt-BR';
+      activeUtterance.rate = 0.95;
+      activeUtterance.pitch = 1.0;
+
+      var voices = window.speechSynthesis.getVoices();
+      var i, ptVoice = null;
+      for (i = 0; i < voices.length; i++) {
+        if (voices[i].lang && (voices[i].lang.indexOf('pt-BR') !== -1 || voices[i].lang.indexOf('pt_BR') !== -1)) {
+          ptVoice = voices[i];
+          break;
+        }
+      }
+      if (ptVoice) {
+        activeUtterance.voice = ptVoice;
+      }
+      window.speechSynthesis.speak(activeUtterance);
+    } catch (e) {}
+  }
+
+  function stopAudio() {
+    if (chimeTimeout) {
+      clearTimeout(chimeTimeout);
+      chimeTimeout = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+  }
+
+  function triggerSoundAndMsg(soundType, message) {
+    stopAudio();
+    if (soundType === "shortDown") {
+      playShortTwoNotes(false, function() { speakPT(message); });
+    } else if (soundType === "shortUp") {
+      playShortTwoNotes(true, function() { speakPT(message); });
+    } else if (soundType === "chime1") {
+      playChime(1, function() { speakPT(message); });
+    } else if (soundType === "chime2") {
+      playChime(2, function() { speakPT(message); });
+    } else if (soundType === "shortMusic") {
+      playShortTwoNotes(true, function() {
+        playCleaningMusic();
+        speakPT(message);
+      });
+    } else if (soundType === "hotaru") {
+      playHotaru(function() { speakPT(message); });
+    } else if (soundType === "siren") {
+      playSiren(function() { speakPT(message); });
+    } else {
+      speakPT(message);
+    }
+  }
+
+  function padZero(num) {
+    return num < 10 ? "0" + num : "" + num;
+  }
+
+  function renderScheduleList() {
+    var listEl = document.getElementById('schedule-list');
+    var html = "";
+    var i, item, dur, activeClass;
+    for (i = 0; i < schedule.length; i++) {
+      item = schedule[i];
+      dur = item.endMin - item.startMin;
+      activeClass = (!isCustomMode && i === currentStep) ? " active" : "";
+      html += '<button class="schedule-item' + activeClass + '" onclick="jumpToStep(' + i + ')">';
+      html += '<span class="sched-time">' + item.range + '</span>';
+      html += '<span>' + item.title + '</span>';
+      html += '<span class="sched-dur">' + dur + ' min</span>';
+      html += '</button>';
+    }
+    listEl.innerHTML = html;
+  }
+
+  function updateUI() {
+    var mins = padZero(Math.floor(timeLeft / 60));
+    var secs = padZero(timeLeft % 60);
+    document.getElementById('display').innerText = mins + ":" + secs;
+
+    var badge = document.getElementById('step-badge');
+    var btnReturn = document.getElementById('btn-return');
+
+    if (isCustomMode) {
+      badge.className = "badge avulso";
+      badge.innerText = "Cerimônia Avulsa • 30 min";
+      document.getElementById('time-range').innerText = "Retorno automático à rotina após término";
+      btnReturn.style.display = "inline-block";
+    } else {
+      var item = schedule[currentStep];
+      badge.className = "badge";
+      badge.innerText = "Bloco " + (currentStep + 1) + " de " + schedule.length + " • " + item.label;
+      document.getElementById('phase-title').innerText = item.title;
+      document.getElementById('time-range').innerText = item.range;
+      btnReturn.style.display = "none";
+    }
+
+    document.title = mins + ":" + secs + " - Scrum Daigaku";
+    renderScheduleList();
+  }
+
+  function runCountdown() {
+    if (timerId) clearInterval(timerId);
+    isRunning = true;
+    timerId = setInterval(function() {
+      if (timeLeft > 0) {
+        timeLeft--;
+        updateUI();
+      } else {
+        if (isCustomMode) {
+          returnToScheduleNow(true);
+        } else {
+          nextStep(true);
+        }
+      }
+    }, 1000);
+  }
+
+  // Calcula o ponto exato do dia (08:00 - 17:00)
+  function syncToRealClock(playAudioNow) {
+    var now = new Date();
+    var totalMinutes = (now.getHours() * 60) + now.getMinutes();
+    var currentSeconds = now.getSeconds();
+
+    isCustomMode = false;
+
+    if (totalMinutes < 480) {
+      currentStep = 0;
+      timeLeft = (schedule[0].endMin - schedule[0].startMin) * 60;
+      updateUI();
+      if (playAudioNow) {
+        triggerSoundAndMsg("shortDown", "Ainda não são oito horas. Preparado para o início do expediente às oito da manhã.");
+      }
+      return;
+    }
+
+    if (totalMinutes >= 1020) {
+      currentStep = schedule.length - 1;
+      timeLeft = 0;
+      updateUI();
+      if (playAudioNow) {
+        triggerSoundAndMsg("hotaru", "Expediente encerrado. Dezessete horas. Bom descanso e até amanhã.");
+      }
+      return;
+    }
+
+    var i, item, remainingSecs;
+    for (i = 0; i < schedule.length; i++) {
+      item = schedule[i];
+      if (totalMinutes >= item.startMin && totalMinutes < item.endMin) {
+        currentStep = i;
+        remainingSecs = ((item.endMin - totalMinutes) * 60) - currentSeconds;
+        if (remainingSecs <= 0) remainingSecs = 1;
+        timeLeft = remainingSecs;
+        updateUI();
+        if (playAudioNow) {
+          triggerSoundAndMsg(item.sound, item.msg);
+        }
+        return;
+      }
+    }
+  }
+
+  function startTimer() {
+    unlockIOSMedia();
+    syncToRealClock(true);
+    runCountdown();
+  }
+
+  function pauseTimer() {
+    isRunning = false;
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function jumpToStep(index) {
+    unlockIOSMedia();
+    pauseTimer();
+    isCustomMode = false;
+    currentStep = index;
+    var item = schedule[currentStep];
+    timeLeft = (item.endMin - item.startMin) * 60;
+    updateUI();
+    triggerSoundAndMsg(item.sound, item.msg);
+    runCountdown();
+  }
+
+  function nextStep(autoContinue) {
+    unlockIOSMedia();
+    pauseTimer();
+
+    if (isCustomMode) {
+      returnToScheduleNow(true);
+      return;
+    }
+
+    if (currentStep < schedule.length - 1) {
+      currentStep++;
+      var item = schedule[currentStep];
+      timeLeft = (item.endMin - item.startMin) * 60;
+      updateUI();
+      triggerSoundAndMsg(item.sound, item.msg);
+      if (autoContinue) {
+        runCountdown();
+      }
+    } else {
+      timeLeft = 0;
+      updateUI();
+      triggerSoundAndMsg("hotaru", "Fim do expediente. Dezessete horas. Encerrando atividades do dia. Bom descanso e até amanhã.");
+    }
+  }
+
+  function returnToScheduleNow(autoContinue) {
+    unlockIOSMedia();
+    pauseTimer();
+    syncToRealClock(true);
+    if (autoContinue) {
+      runCountdown();
+    }
+  }
+
+  function startCustomBlock(id) {
+    unlockIOSMedia();
+    pauseTimer();
+    isCustomMode = true;
+    timeLeft = 30 * 60; // 30 minutos padrão
+
+    var title = "";
+    var sound = "chime2";
+    var msg = "";
+
+    if (id === 1) {
+      title = "Pré-Cerimônia (Yorei)";
+      sound = "shortDown";
+      msg = "Atenção equipe. Faltam dois minutos para o início da cerimônia. Abram o quadro da Sprint e preparem os tópicos.";
+    } else if (id === 2) {
+      title = "Sprint Planning";
+      sound = "chime2";
+      msg = "Início da Sprint Planning. Vamos revisar a capacidade da equipe, definir a meta e selecionar os itens do backlog.";
+    } else if (id === 3) {
+      title = "Daily Scrum Extra";
+      sound = "shortUp";
+      msg = "Início da reunião diária de sincronização. Compartilhem o progresso e eventuais impedimentos.";
+    } else if (id === 4) {
+      title = "Sprint Review";
+      sound = "chime2";
+      msg = "Início da Sprint Review. Vamos apresentar os incrementos concluídos e coletar o feedback dos envolvidos.";
+    } else if (id === 5) {
+      title = "Refinamento de Backlog (Grooming)";
+      sound = "shortMusic";
+      msg = "Início do refinamento de backlog. Vamos detalhar critérios de aceite, quebrar histórias e estimar esforços.";
+    } else if (id === 6) {
+      title = "Sprint Retrospective";
+      sound = "chime2";
+      msg = "Início da Sprint Retrospective. Momento de avaliar o que funcionou bem, o que podemos melhorar e definir ações.";
+    } else if (id === 7) {
+      title = "Pair Programming / Code Review";
+      sound = "chime1";
+      msg = "Início da sessão colaborativa de revisão de código e programação em par.";
+    } else if (id === 8) {
+      title = "Release / Deploy (Gekō)";
+      sound = "hotaru";
+      msg = "Entrega concluída. Iniciando janela de publicação e encerramento do ciclo. Bom trabalho a todos.";
+    } else if (id === 9) {
+      title = "Alinhamento Arquitetural / Spike";
+      sound = "shortMusic";
+      msg = "Início da sessão de investigação técnica e desenho de arquitetura.";
+    } else if (id === 10) {
+      title = "Demo Técnica / Showcase";
+      sound = "chime2";
+      msg = "Início da demonstração técnica e apresentação de melhorias de engenharia.";
+    } else if (id === 11) {
+      title = "Post-Mortem / Lições Aprendidas";
+      sound = "shortDown";
+      msg = "Início da análise de post-mortem. Vamos identificar a causa raiz com foco em prevenção e melhoria do processo.";
+    } else if (id === 12) {
+      title = "Bloqueio Crítico / Hotfix";
+      sound = "siren";
+      msg = "Atenção! Bloqueio crítico ou incidente detectado. Prioridade máxima na resolução e estabilização do ambiente.";
+    }
+
+    document.getElementById('phase-title').innerText = title;
+    updateUI();
+    triggerSoundAndMsg(sound, msg);
+    runCountdown();
+  }
+
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = function() {
+        window.speechSynthesis.getVoices();
+      };
+    } catch (e) {}
+  }
+
+  // Inicializa a visualização da lista ao carregar
+  renderScheduleList();
+</script>
+</body>
+</html>
